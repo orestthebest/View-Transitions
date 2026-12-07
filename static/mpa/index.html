@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-page demo · Farflung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500..800&family=Inter:wght@400..700&display=swap">
+<style>
+/* Page 1 of 2. This is a separate HTML file: no JavaScript, no single-page app. */
+
+/* 1. Turn on view transitions between pages (this rule is on BOTH pages) */
+@view-transition { navigation: auto; }
+
+/* 2. Give the shared elements the same name on both pages */
+.photo { view-transition-name: hero; }
+.title { view-transition-name: title; }
+
+::view-transition-group(hero), ::view-transition-group(title) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2,.75,.15,1); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#14171A;font:17px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:32px max(4vw,16px) 80px}
+h1,.title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.05}
+h1{margin:12px 0 0;font-size:clamp(36px,6vw,64px)}
+p{max-width:60ch;color:#3F464E}
+.step{display:inline-block;padding:4px 12px;border-radius:999px;background:#EEF4F3;font-size:14px;font-weight:700;color:#0B7A7A}
+.card{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center;margin-top:36px;padding:16px;border:1px solid #DCE5E3;border-radius:20px;text-decoration:none;color:inherit}
+.card:hover .title{text-decoration:underline;text-underline-offset:5px}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.title{display:block;width:fit-content;font-size:34px}
+.card span{display:block;color:#3F464E}
+a.back{display:inline-flex;min-height:44px;align-items:center;font-weight:600;color:#14171A}
+code{background:#EEF4F3;padding:2px 6px;border-radius:6px;font-size:15px}
+@media (max-width:600px){.card{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="/how-it-works">Back to Farflung</a>
+  <p class="step">Page 1 of 2: mpa/index.html</p>
+  <h1>Two separate HTML pages</h1>
+  <p>This page and the next one are two different files. There is no JavaScript here. Both pages contain <code>@view-transition { navigation: auto; }</code>, and the photo has the same <code>view-transition-name</code> on both, so the browser animates it from one page to the other.</p>
+  <a class="card" href="kyoto.html">
+    <img class="photo" src="../img/kyoto.jpg" alt="Kiyomizu-dera in cherry blossom season, Kyoto">
+    <div><b class="title">Kyoto</b><span>Click to open page 2. Then use your browser's back button: the animation runs backwards too.</span></div>
+  </a>
+  <p style="font-size:15px">Works in Chrome and Edge 126+ and in recent Safari. Other browsers simply load the next page without animation.</p>
+</main>
+</body>
+</html>

@@ -8,6 +8,7 @@
 	import { destinations, byId } from '#lib/destinations.js';
 	import { trip } from '#lib/state.svelte.js';
 	import TripBar from '#lib/components/TripBar.svelte';
+	import PresenterTools from '#lib/components/PresenterTools.svelte';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
@@ -120,6 +121,7 @@
 </main>
 
 <TripBar />
+<PresenterTools />
 
 <footer class="wrap ft">
 	Farflung is a school demo of the View Transitions API. Travel details are a general guide; check opening times, entry

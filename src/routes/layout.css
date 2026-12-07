@@ -117,6 +117,11 @@ html:active-view-transition-type(next, prev)::view-transition-old(trip-bar),
 html:active-view-transition-type(next, prev)::view-transition-new(trip-bar) { animation: none; }
 html[data-vt-type]::view-transition-old(trip-bar),
 html[data-vt-type]::view-transition-new(trip-bar) { animation: none; }
+/* and for the presenter tools at the bottom right */
+html:active-view-transition-type(next, prev)::view-transition-old(presenter),
+html:active-view-transition-type(next, prev)::view-transition-new(presenter) { animation: none; }
+html[data-vt-type]::view-transition-old(presenter),
+html[data-vt-type]::view-transition-new(presenter) { animation: none; }
 
 /* "Save to my trip": the photo copy that flies into the trip bar (name "fly", set from JavaScript) */
 ::view-transition-group(fly) {
@@ -149,6 +154,15 @@ html[data-vt-type='tab-prev']::view-transition-old(panel) { animation: out-right
 html[data-vt-type='tab-prev']::view-transition-new(panel) { animation: in-left 0.35s ease both; }
 
 /* People who ask their system for less motion get no animations */
+/* ---------- Presenter tools: slow motion ----------
+   The class vt-slow on <html> makes every view transition 2.6 s long,
+   so the class can see what moves where. !important beats the durations above. */
+html.vt-slow::view-transition-group(*),
+html.vt-slow::view-transition-old(*),
+html.vt-slow::view-transition-new(*) {
+	animation-duration: 2.6s !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

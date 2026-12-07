@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyoto · Two-page demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500..800&family=Inter:wght@400..700&display=swap">
+<style>
+/* Page 2 of 2. The same two rules as page 1. */
+@view-transition { navigation: auto; }
+.photo { view-transition-name: hero; }
+.title { view-transition-name: title; }
+
+::view-transition-group(hero), ::view-transition-group(title) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2,.75,.15,1); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#14171A;font:17px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:32px max(4vw,16px) 80px}
+.photo{display:block;width:100%;height:clamp(280px,50vw,520px);object-fit:cover;border-radius:22px}
+.title{display:block;width:fit-content;margin:28px 0 0;font:700 clamp(48px,8vw,96px)/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em}
+p{max-width:60ch;color:#3F464E}
+.step{display:inline-block;padding:4px 12px;border-radius:999px;background:#EEF4F3;font-size:14px;font-weight:700;color:#0B7A7A}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.links a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#0B7A7A;color:#fff;font-weight:700;text-decoration:none}
+.links a+a{background:none;color:#14171A;box-shadow:inset 0 0 0 1.5px #14171A}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="step">Page 2 of 2: mpa/kyoto.html</p>
+  <img class="photo" src="../img/kyoto.jpg" alt="Kiyomizu-dera in cherry blossom season, Kyoto">
+  <h1 class="title">Kyoto</h1>
+  <p>A full page load just happened: the browser left page 1 and loaded this file. Because both pages opted in with <b>@view-transition</b> and share the names <b>hero</b> and <b>title</b>, the photo and the name grew into place instead of the page flashing.</p>
+  <div class="links">
+    <a href="index.html">Back to page 1</a>
+    <a href="/how-it-works">Back to Farflung</a>
+  </div>
+</main>
+</body>
+</html>
