@@ -4,6 +4,7 @@
 	import { ui } from '#lib/state.svelte.js';
 	import Card from '#lib/components/Card.svelte';
 	import Photo from '#lib/components/Photo.svelte';
+	import { flushSync } from 'svelte';
 
 	// The buttons of the three control groups: [value, label]
 	const TYPES = [['all', 'All'], ['beach', 'Beaches'], ['culture', 'Culture'], ['nature', 'Nature']];
@@ -29,9 +30,28 @@
 			})
 	);
 
-	/** Called by every control button */
+	/**
+	 * Called by every control button.
+	 * This is a same-page View Transition: no navigation, we just change the DOM.
+	 * Every card has its own name (match-element, see Card.svelte), so the browser
+	 * moves each card from its old place to its new place.
+	 */
 	function choose(key, value) {
-		ui[key] = value;
+		if (ui[key] === value) return;
+
+		// Old browsers: change without animation
+		if (!document.startViewTransition) {
+			ui[key] = value;
+			return;
+		}
+
+		document.startViewTransition(() => {
+			// Svelte normally updates the DOM a moment later. flushSync() makes it update
+			// right now, inside the callback, so the browser's "new" picture shows the new list.
+			flushSync(() => {
+				ui[key] = value;
+			});
+		});
 	}
 </script>
 

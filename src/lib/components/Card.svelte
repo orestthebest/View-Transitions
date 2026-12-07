@@ -29,14 +29,22 @@
 		flex-direction: column;
 		gap: 12px;
 		text-decoration: none;
+		/* match-element: the browser gives every card its own automatic name,
+		   based on the element itself. No need to write card-bali, card-kyoto, ...
+		   Works because the keyed each block keeps the same element for each card. */
+		view-transition-name: match-element;
+		/* view-transition-class: lets ONE CSS rule style all cards (see layout.css) */
+		view-transition-class: card;
 	}
 	.card :global(.ph) {
 		aspect-ratio: 4 / 5;
+		view-transition-class: card; /* the photo and name inside move with the same timing */
 	}
 	.nm {
 		margin-top: 4px;
 		width: fit-content;
 		font-size: 28px;
+		view-transition-class: card;
 	}
 	.co {
 		font-size: 15px;
