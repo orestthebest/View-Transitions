@@ -87,6 +87,42 @@ button {
 	animation-timing-function: cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
+/* ---------- Transition types: slide left or right ----------
+   :active-view-transition-type(next) matches while a transition of type "next" runs.
+   The [data-vt-type] rules are the fallback for browsers without types (see transition.svelte.js). */
+@keyframes out-left { to { transform: translateX(-70px); opacity: 0; } }
+@keyframes in-right { from { transform: translateX(70px); opacity: 0; } }
+@keyframes out-right { to { transform: translateX(70px); opacity: 0; } }
+@keyframes in-left { from { transform: translateX(-70px); opacity: 0; } }
+
+/* next destination: old page leaves to the left, new page comes in from the right */
+html:active-view-transition-type(next)::view-transition-old(*) { animation: out-left 0.42s ease both; }
+html:active-view-transition-type(next)::view-transition-new(*) { animation: in-right 0.42s ease both; }
+html:active-view-transition-type(prev)::view-transition-old(*) { animation: out-right 0.42s ease both; }
+html:active-view-transition-type(prev)::view-transition-new(*) { animation: in-left 0.42s ease both; }
+/* fallback (kept as separate rules: a selector a browser doesn't know would cancel the whole rule) */
+html[data-vt-type='next']::view-transition-old(*) { animation: out-left 0.42s ease both; }
+html[data-vt-type='next']::view-transition-new(*) { animation: in-right 0.42s ease both; }
+html[data-vt-type='prev']::view-transition-old(*) { animation: out-right 0.42s ease both; }
+html[data-vt-type='prev']::view-transition-new(*) { animation: in-left 0.42s ease both; }
+
+/* the header has its own name and stays still while the page slides
+   (same selector strength as the slide rules above, and later in the file, so it wins) */
+html:active-view-transition-type(next, prev)::view-transition-old(header),
+html:active-view-transition-type(next, prev)::view-transition-new(header) { animation: none; }
+html[data-vt-type]::view-transition-old(header),
+html[data-vt-type]::view-transition-new(header) { animation: none; }
+
+/* tabs: only the panel (view-transition-name: panel) slides */
+html:active-view-transition-type(tab-next)::view-transition-old(panel) { animation: out-left 0.35s ease both; }
+html:active-view-transition-type(tab-next)::view-transition-new(panel) { animation: in-right 0.35s ease both; }
+html:active-view-transition-type(tab-prev)::view-transition-old(panel) { animation: out-right 0.35s ease both; }
+html:active-view-transition-type(tab-prev)::view-transition-new(panel) { animation: in-left 0.35s ease both; }
+html[data-vt-type='tab-next']::view-transition-old(panel) { animation: out-left 0.35s ease both; }
+html[data-vt-type='tab-next']::view-transition-new(panel) { animation: in-right 0.35s ease both; }
+html[data-vt-type='tab-prev']::view-transition-old(panel) { animation: out-right 0.35s ease both; }
+html[data-vt-type='tab-prev']::view-transition-new(panel) { animation: in-left 0.35s ease both; }
+
 /* People who ask their system for less motion get no animations */
 @media (prefers-reduced-motion: reduce) {
 	*,

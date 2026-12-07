@@ -4,27 +4,58 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
+	import { transition } from '#lib/transition.svelte.js';
+	import { destinations } from '#lib/destinations.js';
 
 	let { children } = $props();
 
 	// ---------- View Transitions between pages ----------
 	// SvelteKit calls onNavigate right before every page change inside the app.
-	// We wrap the change in document.startViewTransition():
+	// We wrap the change in a view transition (see #lib/transition.svelte.js):
 	//   1. the browser takes a screenshot of the old page,
 	//   2. resolve() lets SvelteKit render the new page,
 	//   3. once navigation.complete resolves, the browser takes the "new" picture
-	//      and animates from old to new (by default: a cross-fade).
+	//      and animates from old to new.
+	// The TYPE decides the animation: 'next' / 'prev' slide, no type = cross-fade and morph.
 	onNavigate((navigation) => {
 		// Browsers without View Transitions just change the page normally
 		if (!document.startViewTransition) return;
 
+		const type = directionOf(navigation);
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			transition(async () => {
 				resolve();
 				await navigation.complete;
-			});
+			}, type);
 		});
 	});
+
+	/**
+	 * Which way are we going?
+	 * Destination to destination: 'next' or 'prev' (the list wraps around: Machu Picchu -> Maldives is 'next').
+	 * To or from "How it works": slide by menu order.
+	 * Everything else: no type, so the photos can morph.
+	 */
+	function directionOf(navigation) {
+		const from = navigation.from?.route.id;
+		const to = navigation.to?.route.id;
+
+		if (from === '/[id]' && to === '/[id]') {
+			const n = destinations.length;
+			const i = destinations.findIndex((d) => d.id === navigation.from.params.id);
+			const j = destinations.findIndex((d) => d.id === navigation.to.params.id);
+			if (i === j) return '';
+			if ((j - i + n) % n === 1) return 'next';
+			if ((i - j + n) % n === 1) return 'prev';
+			return j > i ? 'next' : 'prev';
+		}
+
+		const rank = (id) => (id === '/how-it-works' ? 2 : id === '/trip' ? 1 : 0);
+		if (from === '/how-it-works' || to === '/how-it-works') {
+			return rank(to) > rank(from) ? 'next' : 'prev';
+		}
+		return '';
+	}
 
 	// Which menu item is active? (page.url is reactive in Svelte 5 / SvelteKit)
 	const tab = $derived(
@@ -70,6 +101,8 @@
 
 <style>
 	.hd {
+		/* own name, so the header stays still while the page slides (see layout.css) */
+		view-transition-name: header;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;

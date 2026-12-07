@@ -2,10 +2,22 @@
 	// Destination page: big photo with the name on it, intro, tabs, key facts, gallery, previous / next.
 	import Photo from '#lib/components/Photo.svelte';
 	import { days, COST } from '#lib/destinations.js';
+	import { transition } from '#lib/transition.svelte.js';
+	import { goto } from '$app/navigation';
+	import { flushSync } from 'svelte';
 
 	// data comes from +page.js
 	let { data } = $props();
 	const d = $derived(data.d);
+
+	// Left / right arrow keys: previous / next destination.
+	// The direction (and so the slide) is worked out in onNavigate in +layout.svelte.
+	function pageKeys(event) {
+		if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+		if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? '')) return;
+		if (event.key === 'ArrowRight') goto('/' + data.next.id);
+		if (event.key === 'ArrowLeft') goto('/' + data.prev.id);
+	}
 
 	// ---------- Tabs ----------
 	const TABS = [
@@ -18,8 +30,20 @@
 	let picked = $state({ id: '', tab: 'overview' });
 	const tab = $derived(picked.id === d.id ? picked.tab : 'overview');
 
+	/**
+	 * Switch tab with a same-page view transition.
+	 * Only the panel has a view-transition-name, so only the panel moves.
+	 * The type says which way: 'tab-next' slides left, 'tab-prev' slides right.
+	 */
 	function selectTab(value) {
-		picked = { id: d.id, tab: value };
+		if (value === tab) return;
+		const order = (v) => TABS.findIndex(([t]) => t === v);
+		const type = order(value) > order(tab) ? 'tab-next' : 'tab-prev';
+		transition(() => {
+			flushSync(() => {
+				picked = { id: d.id, tab: value };
+			});
+		}, type);
 	}
 
 	// Arrow keys inside the tab list move between tabs (standard tab behaviour)
@@ -34,6 +58,7 @@
 </script>
 
 <svelte:head><title>{d.name} · Farflung</title></svelte:head>
+<svelte:window onkeydown={pageKeys} />
 
 <a class="back" href="/">
 	<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
@@ -129,6 +154,7 @@
 		<span><small>Next</small><b class="x">{data.next.name}</b></span>
 	</a>
 </nav>
+<p class="keys">Tip: the left and right arrow keys move between destinations.</p>
 
 <style>
 	.back {
@@ -213,6 +239,8 @@
 	}
 	.panel {
 		padding-top: 24px;
+		/* only element that slides when you switch tabs (see layout.css) */
+		view-transition-name: panel;
 	}
 	.panel p {
 		max-width: 62ch;
@@ -364,6 +392,11 @@
 	}
 	.pg b {
 		font-size: 24px;
+	}
+	.keys {
+		margin: 14px 0 0;
+		font-size: 14px;
+		color: var(--mute);
 	}
 
 	@media (max-width: 900px) {

@@ -5,6 +5,7 @@
 	import Card from '#lib/components/Card.svelte';
 	import Photo from '#lib/components/Photo.svelte';
 	import { flushSync } from 'svelte';
+	import { transition } from '#lib/transition.svelte.js';
 
 	// The buttons of the three control groups: [value, label]
 	const TYPES = [['all', 'All'], ['beach', 'Beaches'], ['culture', 'Culture'], ['nature', 'Nature']];
@@ -39,13 +40,8 @@
 	function choose(key, value) {
 		if (ui[key] === value) return;
 
-		// Old browsers: change without animation
-		if (!document.startViewTransition) {
-			ui[key] = value;
-			return;
-		}
-
-		document.startViewTransition(() => {
+		// transition() handles old browsers too (they just update without animation)
+		transition(() => {
 			// Svelte normally updates the DOM a moment later. flushSync() makes it update
 			// right now, inside the callback, so the browser's "new" picture shows the new list.
 			flushSync(() => {
