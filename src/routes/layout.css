@@ -124,6 +124,20 @@ html[data-vt-type]::view-transition-new(trip-bar) { animation: none; }
 	animation-timing-function: cubic-bezier(0.55, 0, 0.15, 1);
 }
 
+/* Gallery lightbox: the small photo that grows into the full-screen photo (name "lb-photo", set from JavaScript).
+   z-index keeps it above the dark backdrop while it moves. */
+::view-transition-group(lb-photo) {
+	animation-duration: 0.5s;
+	z-index: 80;
+}
+/* The small photo is 3:2, the big one keeps its own shape. By default the snapshots keep their
+   aspect ratio and can stick out of the moving box; "cover" makes them fill it exactly. */
+::view-transition-old(lb-photo),
+::view-transition-new(lb-photo) {
+	height: 100%;
+	object-fit: cover;
+}
+
 /* tabs: only the panel (view-transition-name: panel) slides */
 html:active-view-transition-type(tab-next)::view-transition-old(panel) { animation: out-left 0.35s ease both; }
 html:active-view-transition-type(tab-next)::view-transition-new(panel) { animation: in-right 0.35s ease both; }

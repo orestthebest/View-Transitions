@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import { flushSync } from 'svelte';
 	import { trip } from '#lib/state.svelte.js';
+	import Lightbox from '#lib/components/Lightbox.svelte';
 
 	// data comes from +page.js
 	let { data } = $props();
@@ -58,6 +59,12 @@
 		});
 	}
 
+	// ---------- Gallery lightbox ----------
+	// All photos of this place: the big one at the top (0) and the gallery (1, 2, ...)
+	const shots = $derived([[d.id, d.photo, d.pos], ...d.gallery]);
+	/** @type {Lightbox | undefined} */
+	let viewer = $state();
+
 	// ---------- Tabs ----------
 	const TABS = [
 		['overview', 'Overview'],
@@ -108,7 +115,7 @@
 <!-- Big photo; the name sits on top of it.
      Same view-transition-names as the card on the home page (photo-<id>, name-<id>),
      so the card photo grows into this photo and the name flies onto it. -->
-<div class="top">
+<div class="top" data-shot="0">
 	<Photo src="/img/{d.id}.jpg" alt="{d.photo}, {d.name}" pos={d.pos} name="photo-{d.id}">
 		<div class="ttl">
 			<h1 class="x" style:view-transition-name="name-{d.id}">{d.name}</h1>
@@ -185,14 +192,17 @@
 <section class="gal">
 	<h2 class="x">Photos</h2>
 	<div class="gg">
-		{#each d.gallery as [file, caption, pos] (file)}
-			<figure>
-				<Photo src="/img/{file}.jpg" alt="{caption}, {d.name}" {pos} />
-				<figcaption>{caption}</figcaption>
-			</figure>
+		<!-- each photo is a button; data-shot tells the lightbox which small photo to grow from -->
+		{#each d.gallery as [file, caption, pos], i (file)}
+			<button class="gt" type="button" data-shot={i + 1} aria-label="Open photo: {caption}" onclick={() => viewer?.show(i + 1)}>
+				<Photo src="/img/{file}.jpg" alt="" {pos} />
+				<span>{caption}</span>
+			</button>
 		{/each}
 	</div>
 </section>
+
+<Lightbox bind:this={viewer} {shots} place={d.name} />
 
 <nav class="pg" aria-label="More destinations">
 	<a href="/{data.prev.id}">
@@ -204,7 +214,7 @@
 		<span><small>Next</small><b class="x">{data.next.name}</b></span>
 	</a>
 </nav>
-<p class="keys">Tip: the left and right arrow keys move between destinations.</p>
+<p class="keys">Tip: the left and right arrow keys move between destinations. In the photo viewer they move between photos.</p>
 
 <style>
 	.back {
@@ -419,13 +429,26 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 16px;
 	}
-	figure {
-		margin: 0;
+	.gt {
+		display: block;
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		color: inherit;
+		cursor: zoom-in;
 	}
-	figure :global(.ph) {
+	.gt :global(.ph) {
 		aspect-ratio: 3 / 2;
 	}
-	figcaption {
+	.gt :global(img) {
+		transition: transform 0.4s ease;
+	}
+	.gt:hover :global(img) {
+		transform: scale(1.03);
+	}
+	.gt span {
+		display: block;
 		margin-top: 8px;
 		font-size: 15px;
 		font-weight: 600;
