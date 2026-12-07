@@ -112,6 +112,17 @@ html:active-view-transition-type(next, prev)::view-transition-old(header),
 html:active-view-transition-type(next, prev)::view-transition-new(header) { animation: none; }
 html[data-vt-type]::view-transition-old(header),
 html[data-vt-type]::view-transition-new(header) { animation: none; }
+/* same for the trip bar at the bottom */
+html:active-view-transition-type(next, prev)::view-transition-old(trip-bar),
+html:active-view-transition-type(next, prev)::view-transition-new(trip-bar) { animation: none; }
+html[data-vt-type]::view-transition-old(trip-bar),
+html[data-vt-type]::view-transition-new(trip-bar) { animation: none; }
+
+/* "Save to my trip": the photo copy that flies into the trip bar (name "fly", set from JavaScript) */
+::view-transition-group(fly) {
+	animation-duration: 0.8s;
+	animation-timing-function: cubic-bezier(0.55, 0, 0.15, 1);
+}
 
 /* tabs: only the panel (view-transition-name: panel) slides */
 html:active-view-transition-type(tab-next)::view-transition-old(panel) { animation: out-left 0.35s ease both; }

@@ -5,6 +5,7 @@
 	import { transition } from '#lib/transition.svelte.js';
 	import { goto } from '$app/navigation';
 	import { flushSync } from 'svelte';
+	import { trip } from '#lib/state.svelte.js';
 
 	// data comes from +page.js
 	let { data } = $props();
@@ -17,6 +18,44 @@
 		if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? '')) return;
 		if (event.key === 'ArrowRight') goto('/' + data.next.id);
 		if (event.key === 'ArrowLeft') goto('/' + data.prev.id);
+	}
+
+	// ---------- Save to my trip ----------
+	const saved = $derived(trip.ids.includes(d.id));
+
+	/**
+	 * The "fly" effect, done with a TEMPORARY view-transition-name:
+	 *   1. before the change, the big photo gets the name "fly" (browser takes the old picture),
+	 *   2. inside the change, the name moves to the new circle in the trip bar,
+	 *   3. the browser sees one element "fly" that moved, and animates a copy of the photo down into the bar.
+	 * The big photo itself stays where it is.
+	 */
+	function toggleSave() {
+		// Removing: just a soft cross-fade
+		if (saved) {
+			transition(() => flushSync(() => (trip.ids = trip.ids.filter((id) => id !== d.id))));
+			return;
+		}
+
+		const from = document.querySelector('.top .ph img');
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (!document.startViewTransition || reduce || !from) {
+			trip.ids.push(d.id);
+			return;
+		}
+
+		from.style.viewTransitionName = 'fly';
+		const t = transition(() => {
+			from.style.viewTransitionName = '';
+			flushSync(() => trip.ids.push(d.id));
+			const slot = document.querySelector(`[data-slot="${d.id}"]`);
+			if (slot) slot.style.viewTransitionName = 'fly';
+		});
+		// afterwards remove the name again, so it can be used next time
+		t?.finished.finally(() => {
+			const slot = document.querySelector(`[data-slot="${d.id}"]`);
+			if (slot) slot.style.viewTransitionName = '';
+		});
 	}
 
 	// ---------- Tabs ----------
@@ -128,7 +167,18 @@
 			<div><dt>Time zone</dt><dd>{d.tz}</dd></div>
 			<div><dt>Cost</dt><dd>{COST[d.cost]}</dd></div>
 		</dl>
-		<!-- "Save to my trip" button comes in step 7 -->
+		<button class="save" type="button" aria-pressed={saved} onclick={toggleSave}>
+			<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+				><path
+					d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
+					fill={saved ? 'currentColor' : 'none'}
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linejoin="round"
+				/></svg
+			>
+			{saved ? 'Saved to my trip' : 'Save to my trip'}
+		</button>
 	</aside>
 </div>
 
@@ -331,6 +381,29 @@
 		margin: 0;
 		font-weight: 600;
 		text-align: right;
+	}
+
+	.save {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 52px;
+		margin-top: 20px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--acc);
+		color: var(--on-acc);
+		font-weight: 700;
+	}
+	.save[aria-pressed='true'] {
+		background: none;
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1.5px var(--ink);
+	}
+	.save[aria-pressed='true'] svg {
+		color: var(--heart);
 	}
 
 	/* Gallery */

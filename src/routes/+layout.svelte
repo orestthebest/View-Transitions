@@ -5,9 +5,32 @@
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
 	import { transition } from '#lib/transition.svelte.js';
-	import { destinations } from '#lib/destinations.js';
+	import { destinations, byId } from '#lib/destinations.js';
+	import { trip } from '#lib/state.svelte.js';
+	import TripBar from '#lib/components/TripBar.svelte';
+	import { onMount } from 'svelte';
 
 	let { children } = $props();
+
+	// ---------- Remember "My trip" in the browser ----------
+	let loaded = false;
+	onMount(() => {
+		try {
+			trip.ids = JSON.parse(localStorage.getItem('farflung-trip') ?? '[]').filter(byId);
+		} catch {
+			/* storage blocked or broken: start with an empty trip */
+		}
+		loaded = true;
+	});
+	$effect(() => {
+		const ids = JSON.stringify(trip.ids); // read inside the effect, so it reruns on every change
+		if (!loaded) return;
+		try {
+			localStorage.setItem('farflung-trip', ids);
+		} catch {
+			/* ignore */
+		}
+	});
 
 	// ---------- View Transitions between pages ----------
 	// SvelteKit calls onNavigate right before every page change inside the app.
@@ -85,7 +108,9 @@
 	</a>
 	<nav class="nav" aria-label="Main">
 		<a href="/" aria-current={tab === 'home' ? 'page' : undefined}>Destinations</a>
-		<a href="/trip" aria-current={tab === 'trip' ? 'page' : undefined}>My trip</a>
+		<a href="/trip" aria-current={tab === 'trip' ? 'page' : undefined}
+			>My trip{#if trip.ids.length}<span class="n">{trip.ids.length}</span>{/if}</a
+		>
 		<a href="/how-it-works" aria-current={tab === 'how' ? 'page' : undefined}>How it works</a>
 	</nav>
 </header>
@@ -93,6 +118,8 @@
 <main class="wrap">
 	{@render children()}
 </main>
+
+<TripBar />
 
 <footer class="wrap ft">
 	Farflung is a school demo of the View Transitions API. Travel details are a general guide; check opening times, entry
@@ -132,6 +159,18 @@
 	}
 	.nav a[aria-current='page'] {
 		border-bottom-color: currentColor;
+	}
+	.n {
+		min-width: 22px;
+		height: 22px;
+		margin-left: 6px;
+		padding: 0 6px;
+		border-radius: 11px;
+		background: var(--acc);
+		color: var(--on-acc);
+		font-size: 13px;
+		display: grid;
+		place-items: center;
 	}
 	.ft {
 		margin-top: 96px;
