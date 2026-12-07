@@ -41,11 +41,13 @@
 	>All destinations
 </a>
 
-<!-- Big photo; the name sits on top of it -->
+<!-- Big photo; the name sits on top of it.
+     Same view-transition-names as the card on the home page (photo-<id>, name-<id>),
+     so the card photo grows into this photo and the name flies onto it. -->
 <div class="top">
-	<Photo src="/img/{d.id}.jpg" alt="{d.photo}, {d.name}" pos={d.pos}>
+	<Photo src="/img/{d.id}.jpg" alt="{d.photo}, {d.name}" pos={d.pos} name="photo-{d.id}">
 		<div class="ttl">
-			<h1 class="x">{d.name}</h1>
+			<h1 class="x" style:view-transition-name="name-{d.id}">{d.name}</h1>
 			<p>{d.country}. {d.line}</p>
 		</div>
 	</Photo>

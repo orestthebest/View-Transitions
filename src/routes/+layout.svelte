@@ -3,8 +3,28 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
+	import { onNavigate } from '$app/navigation';
 
 	let { children } = $props();
+
+	// ---------- View Transitions between pages ----------
+	// SvelteKit calls onNavigate right before every page change inside the app.
+	// We wrap the change in document.startViewTransition():
+	//   1. the browser takes a screenshot of the old page,
+	//   2. resolve() lets SvelteKit render the new page,
+	//   3. once navigation.complete resolves, the browser takes the "new" picture
+	//      and animates from old to new (by default: a cross-fade).
+	onNavigate((navigation) => {
+		// Browsers without View Transitions just change the page normally
+		if (!document.startViewTransition) return;
+
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
 
 	// Which menu item is active? (page.url is reactive in Svelte 5 / SvelteKit)
 	const tab = $derived(

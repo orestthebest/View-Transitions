@@ -10,9 +10,15 @@
 	const best = $derived(d.best.split(',')[0].replace(' to ', '–'));
 </script>
 
+<!--
+	Shared-element transition: the photo and the name have the SAME view-transition-name here
+	and on the destination page (photo-kyoto, name-kyoto, ...). The browser sees one element
+	that moved and animates its position and size from the card to the big header.
+	Names must be unique on a page, so each destination uses its id.
+-->
 <a class="card" href="/{d.id}">
-	<Photo src="/img/{d.id}.jpg" alt="{d.photo}, {d.name}" pos={d.pos} />
-	<span class="nm x">{d.name}</span>
+	<Photo src="/img/{d.id}.jpg" alt="{d.photo}, {d.name}" pos={d.pos} name="photo-{d.id}" />
+	<span class="nm x" style:view-transition-name="name-{d.id}">{d.name}</span>
 	<span class="co">{d.country}, {d.region}</span>
 	<span class="bt"><span>Best {best}</span><span>{days(d)}</span></span>
 </a>

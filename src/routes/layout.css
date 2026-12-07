@@ -64,6 +64,21 @@ button {
 	text-wrap: balance;
 }
 
+/* ---------- View Transitions ----------
+   During a transition the browser builds a tree of pseudo-elements:
+   ::view-transition
+     ::view-transition-group(name)      moves and resizes from the old position to the new one
+       ::view-transition-image-pair(name)
+         ::view-transition-old(name)    screenshot of the old state (fades out)
+         ::view-transition-new(name)    live picture of the new state (fades in)
+   "root" is the whole page; every element with a view-transition-name gets its own group. */
+
+/* every group: a bit slower than the default 0.25s, with a soft ease-out */
+::view-transition-group(*) {
+	animation-duration: 0.55s;
+	animation-timing-function: cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+
 /* People who ask their system for less motion get no animations */
 @media (prefers-reduced-motion: reduce) {
 	*,
@@ -71,5 +86,10 @@ button {
 	*::after {
 		animation: none !important;
 		transition: none !important;
+	}
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
 	}
 }
