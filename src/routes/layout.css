@@ -1,3 +1,75 @@
-@import 'tailwindcss';
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
+/* Global styles for the whole site.
+   Component-specific styles live in each .svelte file's <style> block. */
+
+/* ---------- Colours ---------- */
+:root {
+	color-scheme: light;
+	--bg: #ffffff;
+	--ink: #14171a;      /* main text */
+	--mute: #3f464e;     /* secondary text */
+	--line: #dce5e3;     /* borders and rules */
+	--mist: #eef4f3;     /* light panels and chips */
+	--acc: #0b7a7a;      /* teal: buttons and links */
+	--on-acc: #ffffff;
+	--heart: #d6455b;
+}
+
+/* ---------- Base ---------- */
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+html {
+	overflow-x: clip;
+}
+
+body {
+	margin: 0;
+	padding-bottom: 110px; /* room for the fixed trip bar and presenter tools */
+	background: var(--bg);
+	color: var(--ink);
+	font: 17px/1.6 Inter, system-ui, sans-serif;
+	overflow-x: clip;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: 3px solid var(--acc);
+	outline-offset: 3px;
+}
+
+/* Centered page column */
+.wrap {
+	max-width: 1240px;
+	margin: 0 auto;
+	padding-inline: max(4vw, 16px);
+}
+
+/* Headline font */
+.x {
+	font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 1.05;
+	text-wrap: balance;
+}
+
+/* People who ask their system for less motion get no animations */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
