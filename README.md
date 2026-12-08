@@ -3,7 +3,7 @@
 A small travel website (eight destinations) built to show the **View Transitions API** in a real SvelteKit app.
 School topic project for WAE (Web- und App-Entwicklung), class 5B, by Orest Bashi.
 
-**Live demo:** _link added after deployment_
+**Live demo:** https://farflung-topaz.vercel.app
 
 ## What it shows
 

@@ -124,8 +124,7 @@
 <PresenterTools />
 
 <footer class="wrap ft">
-	Farflung is a school demo of the View Transitions API. Travel details are a general guide; check opening times, entry
-	rules and prices before you go. Bora Bora photo: Grégoire Le Bacon/TNH.
+	 Travel details are a general guide; check opening times, entry rules and prices before you go.
 </footer>
 
 <style>
